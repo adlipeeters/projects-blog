@@ -1,0 +1,20 @@
+{
+  "name": "dropzone-store",
+  "private": true,
+  "description": "Dropzone: an outdoor-gear marketplace on AWS, built one part at a time",
+  "packageManager": "pnpm@10.7.1",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.46.0"
+  }
+}

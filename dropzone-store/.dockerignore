@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/coverage
+api/src/generated
+web
+loadtest
+infra
+docs
+results
+.git
+.npmrc

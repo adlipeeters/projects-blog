@@ -1,0 +1,100 @@
+// Dropzone v0 data model (spec section 5). Table and column names are snake_case in Postgres;
+// Prisma maps them to camelCase. Constraints Prisma cannot express (CHECKs) live in the
+// migration SQL, which is reviewed and committed.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique
+  name     String
+  products Product[]
+
+  @@map("category")
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  name        String
+  description String
+  categoryId  Int       @map("category_id")
+  category    Category  @relation(fields: [categoryId], references: [id])
+  imageUrl    String    @map("image_url")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  variants    Variant[]
+
+  @@index([categoryId, id])
+  @@map("product")
+}
+
+model Variant {
+  id         Int         @id @default(autoincrement())
+  productId  Int         @map("product_id")
+  product    Product     @relation(fields: [productId], references: [id])
+  sku        String      @unique
+  size       String
+  colour     String
+  priceCents Int         @map("price_cents")
+  stock      Int
+  cartItems  CartItem[]
+  orderLines OrderLine[]
+
+  @@index([productId])
+  @@map("variant")
+}
+
+// A customer's cart is the set of their rows here, keyed by the Cognito sub.
+model CartItem {
+  customerId String   @map("customer_id") @db.Uuid
+  variantId  Int      @map("variant_id")
+  variant    Variant  @relation(fields: [variantId], references: [id])
+  quantity   Int
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([customerId, variantId])
+  @@map("cart_item")
+}
+
+enum OrderStatus {
+  PLACED
+
+  @@map("order_status")
+}
+
+model Order {
+  id             String      @id @default(uuid()) @db.Uuid
+  customerId     String      @map("customer_id") @db.Uuid
+  idempotencyKey String      @map("idempotency_key")
+  status         OrderStatus @default(PLACED)
+  // The payment step is a stub that always approves (spec section 2). No money moves.
+  paymentStatus  String      @default("stub_approved") @map("payment_status")
+  totalCents     Int         @map("total_cents")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  lines          OrderLine[]
+
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderLine {
+  orderId        String  @map("order_id") @db.Uuid
+  order          Order   @relation(fields: [orderId], references: [id])
+  variantId      Int     @map("variant_id")
+  variant        Variant @relation(fields: [variantId], references: [id])
+  sku            String
+  productName    String  @map("product_name")
+  quantity       Int
+  unitPriceCents Int     @map("unit_price_cents")
+
+  @@id([orderId, variantId])
+  @@map("order_line")
+}

@@ -1,0 +1,10 @@
+packages:
+  - api
+  - web
+  - loadtest
+
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - '@swc/core'
+  - esbuild
+  - prisma

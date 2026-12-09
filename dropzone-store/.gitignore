@@ -1,0 +1,31 @@
+node_modules
+dist
+coverage
+*.log
+.vite
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+
+# The build spec stays private until the article is published.
+docs/SPEC.md
+
+# Raw run output. Summaries go into the spec.
+results/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+# Prisma client, regenerated on install and build
+api/src/generated/
+
+# Current API image tag, written by make image
+.image-tag
